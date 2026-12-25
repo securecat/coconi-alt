@@ -61,7 +61,12 @@ function measureOriginal(record) {
     rect: el.getBoundingClientRect(),
     display: computed.display,
     marginLeft: computed.marginLeft,
-    marginRight: computed.marginRight
+    marginRight: computed.marginRight,
+    position: computed.position,
+    top: computed.top,
+    right: computed.right,
+    bottom: computed.bottom,
+    left: computed.left
   };
   el.style.display = currentDisplay;
   return measured;
@@ -76,9 +81,19 @@ function refreshLayout(record) {
   }
   const measured = measureOriginal(record);
 
-  // 元要素が display: block + margin: auto 等でセンタリングされていた場合、
-  // 置き換え要素も同じ配置にしないと左寄せになってしまう
-  if (measured.display === 'block') {
+  if (measured.position === 'absolute' || measured.position === 'fixed') {
+    // 元要素がposition: absolute/fixedで通常のフローから外れて配置されていた
+    // 場合（画面外に意図的に配置された要素を含む）、置き換え要素もその位置に
+    // 合わせないと、本来場所を取らないはずの要素が通常フロー内に出現して
+    // レイアウトが崩れてしまう
+    replacement.style.position = measured.position;
+    replacement.style.top = measured.top;
+    replacement.style.right = measured.right;
+    replacement.style.bottom = measured.bottom;
+    replacement.style.left = measured.left;
+  } else if (measured.display === 'block') {
+    // 元要素が display: block + margin: auto 等でセンタリングされていた場合、
+    // 置き換え要素も同じ配置にしないと左寄せになってしまう
     replacement.style.display = 'block';
     replacement.style.marginLeft = measured.marginLeft;
     replacement.style.marginRight = measured.marginRight;
@@ -527,15 +542,20 @@ chrome.storage.sync.get(COCONI_ALT_DEFAULTS).then((stored) => {
   refresh();
 });
 
-// レスポンシブ画像等、ウィンドウ幅によってサイズ・配置が変わる元要素に追従するため、
-// リサイズのたびに全置き換え要素のサイズ・配置を測り直す
-let resizeRafId = null;
-window.addEventListener('resize', () => {
-  if (resizeRafId !== null) {
+// レスポンシブ画像等、ウィンドウ幅によってサイズ・配置が変わる元要素や、
+// 追従ヘッダー等スクロールに応じて祖先要素の折りたたみ状態が変わる元要素に
+// 追従するため、リサイズ・スクロールのたびに全置き換え要素を測り直す。
+// rAFで間引くことで、連続発火しても1フレームにつき1回の再計測に抑える
+let refreshAllRafId = null;
+function scheduleRefreshAll() {
+  if (refreshAllRafId !== null) {
     return;
   }
-  resizeRafId = requestAnimationFrame(() => {
-    resizeRafId = null;
+  refreshAllRafId = requestAnimationFrame(() => {
+    refreshAllRafId = null;
     records.forEach(refreshLayout);
   });
-});
+}
+
+window.addEventListener('resize', scheduleRefreshAll);
+window.addEventListener('scroll', scheduleRefreshAll, { passive: true, capture: true });
