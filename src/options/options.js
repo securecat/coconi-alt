@@ -27,11 +27,6 @@ const openShortcutsLink = document.getElementById('open-shortcuts');
 
 const TOGGLE_ENABLED_COMMAND = 'toggle-enabled';
 
-// 連続して変化する入力（文字入力・スピンボタン・カラーピッカー）は、
-// 変化が止まってからまとめて保存する。chrome.storage.syncには
-// 書き込み回数の上限（120回/分）があるため
-const SAVE_DELAY_MS = 500;
-
 function setRadioValue(name, value) {
   document.querySelectorAll(`input[name="${name}"]`).forEach((input) => {
     input.checked = input.value === value;
@@ -140,8 +135,8 @@ function clearSavedMessages(exceptControl) {
   });
 }
 
-// 保存待ちのコントロールとタイマーIDの対応
-const pendingSaves = new Map();
+// 編集中（変更したが、まだ保存していない）のコントロール
+const editingControls = new Set();
 
 async function writeSettings(control, values, { silent = false, message = '保存しました。' } = {}) {
   try {
@@ -151,15 +146,14 @@ async function writeSettings(control, values, { silent = false, message = '保�
     showStatus(control, '保存できませんでした。', true);
     return;
   }
-  // 保存中に次の変更が始まっていたら、そちらの保存完了時に知らせる
-  if (!silent && !pendingSaves.has(control)) {
+  // 保存中に再び編集が始まっていたら、そちらの保存完了時に知らせる
+  if (!silent && !editingControls.has(control)) {
     showStatus(control, message);
   }
 }
 
 function saveControl(control, silent = false) {
-  clearTimeout(pendingSaves.get(control));
-  pendingSaves.delete(control);
+  editingControls.delete(control);
 
   if (control.type === 'number') {
     const isValid = control.checkValidity();
@@ -173,42 +167,44 @@ function saveControl(control, silent = false) {
   writeSettings(control, toSetting(control), { silent });
 }
 
-function flushPendingSaves(silent) {
-  [...pendingSaves.keys()].forEach((control) => saveControl(control, silent));
+function saveEditingControls(silent) {
+  [...editingControls].forEach((control) => saveControl(control, silent));
 }
 
+// フォーカスが当たっている間は「編集中」とみなし、保存もエラー表示もしない。
+// フォーカスが外れた時点で編集が終わったものとして保存する。
+// ラジオボタンは選んだ時点で編集が終わるため、その場で保存する
 form.addEventListener('input', (event) => {
   const control = event.target;
-  clearSavedMessages();
   showStatus(control, '');
+  control.removeAttribute('aria-invalid');
   if (control.type === 'radio') {
     // 同じグループの別の選択肢に残っているエラーも消す
     document.querySelectorAll(`input[name="${control.name}"]`).forEach((input) => showStatus(input, ''));
     saveControl(control);
     return;
   }
-  clearTimeout(pendingSaves.get(control));
-  pendingSaves.set(control, setTimeout(() => saveControl(control), SAVE_DELAY_MS));
+  editingControls.add(control);
 });
 
 form.addEventListener('focusin', (event) => {
   clearSavedMessages(event.target);
 });
 
-// 保存待ちのままコントロールやページを離れても、変更が失われないようにする
-form.addEventListener('focusout', () => flushPendingSaves(false));
+// ウィンドウごとフォーカスが外れた場合は、保存メッセージを出さない
+form.addEventListener('focusout', () => saveEditingControls(!document.hasFocus()));
 window.addEventListener('blur', () => {
-  flushPendingSaves(true);
+  saveEditingControls(true);
   clearSavedMessages();
 });
-window.addEventListener('pagehide', () => flushPendingSaves(true));
+// 編集中のままリロードしたりタブを閉じたりしても、変更が失われないようにする
+window.addEventListener('pagehide', () => saveEditingControls(true));
 
 resetButton.addEventListener('click', () => {
   if (!window.confirm('すべての設定（除外リストを含む）を初期値にリセットします。この操作は元に戻せません。よろしいですか？')) {
     return;
   }
-  pendingSaves.forEach((timer) => clearTimeout(timer));
-  pendingSaves.clear();
+  editingControls.clear();
   fillForm(DEFAULTS);
   form.querySelectorAll('[aria-invalid]').forEach((control) => control.removeAttribute('aria-invalid'));
   form.querySelectorAll('.save-status').forEach((status) => {
