@@ -138,7 +138,7 @@ function clearSavedMessages(exceptControl) {
 // 編集中（変更したが、まだ保存していない）のコントロール
 const editingControls = new Set();
 
-async function writeSettings(control, values, { silent = false, message = '保存しました。' } = {}) {
+async function writeSettings(control, values, message = '保存しました。') {
   try {
     await chrome.storage.sync.set(values);
   } catch (error) {
@@ -147,12 +147,12 @@ async function writeSettings(control, values, { silent = false, message = '保�
     return;
   }
   // 保存中に再び編集が始まっていたら、そちらの保存完了時に知らせる
-  if (!silent && !editingControls.has(control)) {
+  if (!editingControls.has(control)) {
     showStatus(control, message);
   }
 }
 
-function saveControl(control, silent = false) {
+function saveControl(control) {
   editingControls.delete(control);
 
   if (control.type === 'number') {
@@ -164,15 +164,16 @@ function saveControl(control, silent = false) {
       return;
     }
   }
-  writeSettings(control, toSetting(control), { silent });
+  writeSettings(control, toSetting(control));
 }
 
-function saveEditingControls(silent) {
-  [...editingControls].forEach((control) => saveControl(control, silent));
+function saveEditingControls() {
+  [...editingControls].forEach((control) => saveControl(control));
 }
 
 // フォーカスが当たっている間は「編集中」とみなし、保存もエラー表示もしない。
-// フォーカスが外れた時点で編集が終わったものとして保存する。
+// コントロールまたはウィンドウのフォーカスが外れた時点で、編集が終わった
+// ものとして保存する。
 // ラジオボタンは選んだ時点で編集が終わるため、その場で保存する
 form.addEventListener('input', (event) => {
   const control = event.target;
@@ -191,14 +192,15 @@ form.addEventListener('focusin', (event) => {
   clearSavedMessages(event.target);
 });
 
-// ウィンドウごとフォーカスが外れた場合は、保存メッセージを出さない
-form.addEventListener('focusout', () => saveEditingControls(!document.hasFocus()));
+form.addEventListener('focusout', saveEditingControls);
+// 以前の保存メッセージを消してから、編集中だったものを保存する。
+// その保存メッセージは、ウィンドウに戻ってきた時に見えるよう残る
 window.addEventListener('blur', () => {
-  saveEditingControls(true);
   clearSavedMessages();
+  saveEditingControls();
 });
 // 編集中のままリロードしたりタブを閉じたりしても、変更が失われないようにする
-window.addEventListener('pagehide', () => saveEditingControls(true));
+window.addEventListener('pagehide', saveEditingControls);
 
 resetButton.addEventListener('click', () => {
   if (!window.confirm('すべての設定（除外リストを含む）を初期値にリセットします。この操作は元に戻せません。よろしいですか？')) {
@@ -211,7 +213,7 @@ resetButton.addEventListener('click', () => {
     status.classList.remove('is-error');
     status.textContent = '';
   });
-  writeSettings(resetButton, DEFAULTS, { message: '初期値にリセットしました。' });
+  writeSettings(resetButton, DEFAULTS, '初期値にリセットしました。');
 });
 
 restore();
