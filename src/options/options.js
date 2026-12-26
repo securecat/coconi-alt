@@ -27,6 +27,10 @@ const openShortcutsLink = document.getElementById('open-shortcuts');
 
 const TOGGLE_ENABLED_COMMAND = 'toggle-enabled';
 
+// 保存ボタンを押さずにページを離れようとしたとき、ブラウザネイティブの
+// 確認ダイアログ（beforeunload）で警告するためのフラグ
+let isDirty = false;
+
 function setRadioValue(name, value) {
   document.querySelectorAll(`input[name="${name}"]`).forEach((input) => {
     input.checked = input.value === value;
@@ -94,6 +98,7 @@ function parseExcludedDomains(value) {
 document.getElementById('reset-appearance').addEventListener('click', () => {
   fillAppearance(DEFAULTS);
   clearStatus();
+  isDirty = true;
 });
 
 form.addEventListener('submit', async (event) => {
@@ -111,6 +116,7 @@ form.addEventListener('submit', async (event) => {
     excludedDomains: parseExcludedDomains(excludedDomainsInput.value)
   });
   statusOutput.textContent = '設定を保存しました。開いているページには即時反映されます。';
+  isDirty = false;
 });
 
 // 保存メッセージはユーザーの操作起因で消す：
@@ -121,7 +127,19 @@ function clearStatus() {
 }
 
 window.addEventListener('blur', clearStatus);
-form.addEventListener('input', clearStatus);
+form.addEventListener('input', () => {
+  clearStatus();
+  isDirty = true;
+});
+
+// 保存していない変更があるページを離れようとしたとき、ブラウザネイティブの
+// 確認ダイアログを出す。文言はブラウザが決める定型文で、カスタマイズはできない
+window.addEventListener('beforeunload', (event) => {
+  if (isDirty) {
+    event.preventDefault();
+    event.returnValue = '';
+  }
+});
 
 restore();
 updateShortcutStatus();
