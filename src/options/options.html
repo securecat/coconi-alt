@@ -10,6 +10,8 @@
 <body>
   <h1>ここにalt - オプション</h1>
 
+  <p>設定は変更するとすぐに保存され、開いているページにも反映されます。</p>
+
   <form id="options-form">
     <section>
       <fieldset>
@@ -17,30 +19,40 @@
         <p class="section-note">パネルモードとテキストモード（固定スタイル）の見た目です。</p>
         <div class="field">
           <label for="font-size">フォントサイズ（px）</label>
-          <input type="number" id="font-size" min="8" max="96" step="1" required>
+          <div class="control">
+            <input type="number" id="font-size" min="8" max="96" step="1" required aria-describedby="font-size-status">
+            <span role="status" class="save-status" id="font-size-status"></span>
+          </div>
         </div>
         <div class="field">
           <label for="color">前景色（フォントカラー）</label>
-          <input type="color" id="color">
+          <div class="control">
+            <input type="color" id="color">
+            <span role="status" class="save-status"></span>
+          </div>
         </div>
         <div class="field">
           <label for="background-color">背景色</label>
-          <input type="color" id="background-color">
+          <div class="control">
+            <input type="color" id="background-color">
+            <span role="status" class="save-status"></span>
+          </div>
         </div>
         <div class="field">
           <label for="border-color">ボーダーカラー</label>
-          <input type="color" id="border-color">
+          <div class="control">
+            <input type="color" id="border-color">
+            <span role="status" class="save-status"></span>
+          </div>
         </div>
         <div class="field">
           <label for="border-width">ボーダー幅（px）</label>
-          <input type="number" id="border-width" min="0" max="20" step="1" required>
+          <div class="control">
+            <input type="number" id="border-width" min="0" max="20" step="1" required aria-describedby="border-width-status">
+            <span role="status" class="save-status" id="border-width-status"></span>
+          </div>
           <p class="field-note">ボーダーは要素の内側に描画され、レイアウトに影響を与えません。</p>
         </div>
-        <hr>
-        <p class="reset-actions">
-          <button type="button" id="reset-appearance">初期値に戻す</button>
-        </p>
-        <p class="field-note">入力欄に初期値が入りますが、反映には「保存」操作が必要です。</p>
       </fieldset>
     </section>
 
@@ -49,7 +61,10 @@
         <legend><h2>パネル背景の不透明度</h2></legend>
         <div class="field">
           <label for="panel-opacity">不透明度（%）</label>
-          <input type="number" id="panel-opacity" min="0" max="100" step="5" required>
+          <div class="control">
+            <input type="number" id="panel-opacity" min="0" max="100" step="5" required aria-describedby="panel-opacity-status">
+            <span role="status" class="save-status" id="panel-opacity-status"></span>
+          </div>
           <p class="field-note">パネルモードのみ。100未満にすると背景が半透明になり、元の画像が透けて見えます（altチェック用途向け）。テキストは常に不透明です。下げるほどテキストと背景のコントラストが低下する点に注意してください。</p>
         </div>
       </fieldset>
@@ -58,18 +73,27 @@
     <section>
       <fieldset>
         <legend><h2>空alt（alt=""）の挙動</h2></legend>
-        <label>
-          <input type="radio" name="empty-alt" value="show">
-          そのまま表示（テキストなし）
-        </label>
-        <label>
-          <input type="radio" name="empty-alt" value="display-none">
-          display: none にする
-        </label>
-        <label>
-          <input type="radio" name="empty-alt" value="visibility-hidden">
-          visibility: hidden にする
-        </label>
+        <div class="control">
+          <label>
+            <input type="radio" name="empty-alt" value="show">
+            そのまま表示（テキストなし）
+          </label>
+          <span role="status" class="save-status"></span>
+        </div>
+        <div class="control">
+          <label>
+            <input type="radio" name="empty-alt" value="display-none">
+            display: none にする
+          </label>
+          <span role="status" class="save-status"></span>
+        </div>
+        <div class="control">
+          <label>
+            <input type="radio" name="empty-alt" value="visibility-hidden">
+            visibility: hidden にする
+          </label>
+          <span role="status" class="save-status"></span>
+        </div>
       </fieldset>
     </section>
 
@@ -77,22 +101,34 @@
       <fieldset>
         <legend><h2>alt属性なしの挙動</h2></legend>
         <p class="section-note"><code>&lt;video&gt;</code>にフォールバックコンテンツ（テキスト）が無い場合も、この設定に従います。</p>
-        <label>
-          <input type="radio" name="missing-alt" value="show">
-          そのまま表示（srcのフルパスをテキストとして表示）
-        </label>
-        <label>
-          <input type="radio" name="missing-alt" value="display-none">
-          display: none にする
-        </label>
-        <label>
-          <input type="radio" name="missing-alt" value="visibility-hidden">
-          visibility: hidden にする
-        </label>
-        <label>
-          <input type="radio" name="missing-alt" value="ai">
-          AIによる推測を代替テキストとして使う（Chrome 138以降）
-        </label>
+        <div class="control">
+          <label>
+            <input type="radio" name="missing-alt" value="show">
+            そのまま表示（srcのフルパスをテキストとして表示）
+          </label>
+          <span role="status" class="save-status"></span>
+        </div>
+        <div class="control">
+          <label>
+            <input type="radio" name="missing-alt" value="display-none">
+            display: none にする
+          </label>
+          <span role="status" class="save-status"></span>
+        </div>
+        <div class="control">
+          <label>
+            <input type="radio" name="missing-alt" value="visibility-hidden">
+            visibility: hidden にする
+          </label>
+          <span role="status" class="save-status"></span>
+        </div>
+        <div class="control">
+          <label>
+            <input type="radio" name="missing-alt" value="ai">
+            AIによる推測を代替テキストとして使う（Chrome 138以降）
+          </label>
+          <span role="status" class="save-status"></span>
+        </div>
         <details class="field-note"><summary>AIによる推測の動作環境について</summary>Chrome内蔵AI（Gemini Nano）が画像単体から日本語の代替テキストを生成し、「AIによる推測: 」を付けて表示します。Chrome 138以降と対応ハードウェア（十分な空きストレージ・GPU）が必要で、初回はモデルのダウンロードが発生します。環境によっては chrome://flags で #prompt-api-for-gemini-nano-multimodal-input の有効化が必要です。処理は端末内で完結し、画像が外部に送信されることはありません。生成できない場合はsrcのフルパス表示にフォールバックします。<code>&lt;video&gt;</code>には適用されず、常にsrcのフルパス表示になります。</details>
       </fieldset>
     </section>
@@ -101,14 +137,20 @@
       <fieldset>
         <legend><h2>背景画像（background-image）の扱い</h2></legend>
         <p class="section-note">CSSの背景画像は、alt等の代替テキストを持たずスクリーンリーダーに知覚されません。「非表示にする」を選ぶと、スクリーンリーダー利用者の体験に忠実な表示になります（グラデーションのみの背景は対象外）。</p>
-        <label>
-          <input type="radio" name="background-image" value="hide">
-          非表示にする
-        </label>
-        <label>
-          <input type="radio" name="background-image" value="keep">
-          そのまま表示
-        </label>
+        <div class="control">
+          <label>
+            <input type="radio" name="background-image" value="hide">
+            非表示にする
+          </label>
+          <span role="status" class="save-status"></span>
+        </div>
+        <div class="control">
+          <label>
+            <input type="radio" name="background-image" value="keep">
+            そのまま表示
+          </label>
+          <span role="status" class="save-status"></span>
+        </div>
       </fieldset>
     </section>
 
@@ -117,16 +159,19 @@
         <legend><h2>除外リスト</h2></legend>
         <div class="field">
           <label for="excluded-domains">除外するドメイン（1行につき1ドメイン）</label>
-          <textarea id="excluded-domains" rows="6" spellcheck="false" placeholder="example.com&#10;example.jp"></textarea>
+          <div class="control">
+            <textarea id="excluded-domains" rows="6" spellcheck="false" placeholder="example.com&#10;example.jp"></textarea>
+            <span role="status" class="save-status"></span>
+          </div>
           <p class="field-note">記載したドメイン（サブドメインを含む）では置き換えを行いません。</p>
         </div>
       </fieldset>
     </section>
 
-    <p class="actions">
-      <button type="submit">保存</button>
-    </p>
-    <p role="status" id="status"></p>
+    <div class="control">
+      <button type="button" id="reset">初期値にリセット</button>
+      <span role="status" class="save-status"></span>
+    </div>
   </form>
 
   <hr>

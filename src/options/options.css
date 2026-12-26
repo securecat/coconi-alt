@@ -6,8 +6,7 @@
   --color-accent: #0B57D0;
   --color-success: #197A4B;
   --color-danger: #EC0000;
-  --color-button-bg: #1A1A1A;
-  --color-button-text: #FFFFFF;
+  --color-error-text: #B00000;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -19,8 +18,7 @@
     --color-accent: #8AB4F8;
     --color-success: #4EC98A;
     --color-danger: #FF7171;
-    --color-button-bg: #F2F2F2;
-    --color-button-text: #1A1A1A;
+    --color-error-text: #FF9C9C;
   }
 }
 
@@ -142,17 +140,25 @@ input[type="radio"] {
   accent-color: var(--color-accent);
 }
 
-.actions {
-  margin: 0 0 8px;
+/* フォームコントロールと、その脇に出す保存メッセージの組 */
+.control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 12px;
 }
 
-.reset-actions {
-  margin: 16px 0 4px;
+.save-status {
+  color: var(--color-success);
+}
+
+.save-status.is-error {
+  color: var(--color-error-text);
 }
 
 /* 破壊的アクションのボタン：入力フィールドと見分けがつくよう赤系の配色にする */
-.reset-actions button {
-  padding: 6px 16px;
+#reset {
+  padding: 8px 24px;
   border: 1px solid var(--color-danger);
   border-radius: 4px;
   background: transparent;
@@ -160,23 +166,6 @@ input[type="radio"] {
   font-family: inherit;
   font-size: 16px;
   cursor: pointer;
-}
-
-button[type="submit"] {
-  padding: 8px 24px;
-  border: 1px solid var(--color-button-bg);
-  border-radius: 4px;
-  background: var(--color-button-bg);
-  color: var(--color-button-text);
-  font-family: inherit;
-  font-size: 16px;
-  cursor: pointer;
-}
-
-#status {
-  min-height: 1.6em;
-  margin: 0;
-  color: var(--color-success);
 }
 
 hr {
