@@ -193,11 +193,15 @@ form.addEventListener('focusin', (event) => {
 });
 
 form.addEventListener('focusout', saveEditingControls);
-// 以前の保存メッセージを消してから、編集中だったものを保存する。
-// その保存メッセージは、ウィンドウに戻ってきた時に見えるよう残る
+// ウィンドウのフォーカスが外れたら、入力欄のフォーカスも外して編集を終える
+// （ブラウザ既定では、ウィンドウに戻ると元の入力欄にフォーカスが復帰する）。
+// 今回の保存メッセージは、ウィンドウに戻ってきた時に見えるよう残る
 window.addEventListener('blur', () => {
   clearSavedMessages();
   saveEditingControls();
+  if (document.activeElement.matches('input, textarea')) {
+    document.activeElement.blur();
+  }
 });
 // 編集中のままリロードしたりタブを閉じたりしても、変更が失われないようにする
 window.addEventListener('pagehide', saveEditingControls);
